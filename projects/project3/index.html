@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Future Code</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <h2>Future Code</h2>
+      </div>
+      <div class="hamburger">
+        <i class="fas fa-bars"></i>
+      </div>
+      <div class="menu">
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#blog">Blog</a></li>
+          <li><a href="#support">Support</a></li>
+        </ul>
+      </div>
+      <div class="btn">
+        <a href="#">Login</a>
+      </div>
+    </nav>
+
+    <div class="hero-section">
+      <div class="main">
+        <div class="text">
+          <h1>Great Solution to <br> Design Your Website</h1>
+          <p>Learn HTML, CSS, and Website design from Future Code tutorials.  
+             Click the button below and start your journey now!</p>
+          <a href="#" class="btn2">Watch More</a>
+        </div>
+        <div class="img">
+          <img src="img/Asset selection-bro.png" alt="Website Design Illustration">
+        </div>
+      </div>
+
+      <div class="social">
+        <ul>
+          <li><a href="#"><i class="fa-brands fa-facebook"></i></a></li>
+          <li><a href="#"><i class="fa-brands fa-youtube"></i></a></li>
+          <li><a href="#"><i class="fa-brands fa-instagram"></i></a></li>
+          <li><a href="#"><i class="fa-brands fa-linkedin"></i></a></li>
+          <li><a href="#"><i class="fa-brands fa-github"></i></a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <!-- Services -->
+  <section class="services-section" id="services">
+    <h2>Our Services</h2>
+    <div class="services-container">
+      <div class="service-card">
+        <i class="fas fa-paint-brush"></i>
+        <h3>Web Design</h3>
+        <p>Beautiful and responsive web designs that attract and retain customers.</p>
+      </div>
+      <div class="service-card">
+        <i class="fas fa-code"></i>
+        <h3>Web Development</h3>
+        <p>Robust and scalable web applications tailored to your business needs.</p>
+      </div>
+      <div class="service-card">
+        <i class="fas fa-search"></i>
+        <h3>SEO Optimization</h3>
+        <p>Boost your website's visibility and ranking with expert SEO services.</p>
+      </div>
+      <div class="service-card">
+        <i class="fas fa-bullhorn"></i>
+        <h3>Digital Marketing</h3>
+        <p>Effective digital marketing strategies to reach your target audience.</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Toggle menu for mobile
+    const hamburger = document.querySelector(".hamburger");
+    const menu = document.querySelector(".menu ul");
+    hamburger.addEventListener("click", () => {
+      menu.classList.toggle("active");
+    });
+  </script>
+</body>
+</html>

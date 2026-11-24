@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile.name|default:"رضا طه" }} | {{ profile.title|default:"مهندس ميكاترونكس ومطور برمجيات" }}{% endblock %}
+
+{% block content %}
+<!-- قسم الواجهة الرئيسية (Hero) -->
+<section id="home" class="hero-section redesign-hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">{{ profile.eyebrow|default:"MECHATRONICS × SOFTWARE" }}</span>
+      <h1>{{ profile.name|default:"رضا طه" }} <span class="hero-name-en">{{ profile.name_en|default:"Reda Taha" }}</span></h1>
+      <h2>{{ profile.tagline|default:"Engineer · Developer · Builder" }}</h2>
+      <p class="lead">{{ profile.bio_lead|default:"مهندس ميكاترونكس مهتم بفهم وتصميم وبناء الأنظمة الهندسية والبرمجية، وربط عالم الإلكترونيات والأنظمة المدمجة بالحلول البرمجية الذكية." }}</p>
+      
+      <div class="hero-tags">
+        <span><i class="fas fa-microchip me-1"></i> Mechatronics</span>
+        <span><i class="fab fa-python me-1"></i> Python & Django</span>
+        <span><i class="fas fa-code me-1"></i> Embedded Systems</span>
+        <span><i class="fas fa-cogs me-1"></i> Automation</span>
+      </div>
+
+      <div class="hero-actions">
+        <a href="{% url 'portfolio:project_list' %}" class="btn btn-light btn-lg">
+          <i class="fas fa-briefcase me-1"></i> استكشف مشاريعي
+        </a>
+        <a href="{% url 'blog:post_list' %}" class="btn btn-outline-light btn-lg">
+          <i class="fas fa-book-open me-1"></i> تصفح المدونة
+        </a>
+        <a href="#contact" class="btn btn-outline-light btn-lg">
+          <i class="fas fa-paper-plane me-1"></i> تواصل معي
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-image-wrap">
+      {% if profile.profile_image %}
+        <img src="{{ profile.profile_image.url }}" alt="{{ profile.name }}" class="profile-img hero-profile" />
+      {% else %}
+        <img src="{% static 'imeges/Reda2.jpg' %}" alt="{{ profile.name }}" class="profile-img hero-profile" />
+      {% endif %}
+      <div class="hero-image-caption">Learning · Exploring · Building</div>
+    </div>
+  </div>
+</section>
+
+<!-- قسم من أنا (About) -->
+<section id="about" class="py-5">
+  <div class="container">
+    <h2 class="section-title text-center" style="color: var(--primary-color);">من أنا</h2>
+    <div class="row align-items-center mt-4">
+      <div class="col-md-4 text-center mb-4 mb-md-0">
+        {% if profile.about_image %}
+          <img src="{{ profile.about_image.url }}" alt="{{ profile.name }}" class="img-fluid rounded-circle shadow" style="max-width: 280px; border: 4px solid #e0e7ff;" />
+        {% else %}
+          <img src="{% static 'imeges/Reda3.png' %}" alt="{{ profile.name }}" class="img-fluid rounded-circle shadow" style="max-width: 280px; border: 4px solid #e0e7ff;" />
+        {% endif %}
+      </div>
+      <div class="col-md-8">
+        <h3 style="color: var(--primary-color); font-weight: 700;">مرحباً، أنا {{ profile.name|default:"رضا طه" }}</h3>
+        <p class="lead" style="color: var(--secondary-color); font-weight: 600;">
+          {{ profile.title|default:"طالب هندسة ميكاترونكس ومطور برمجيات" }}
+        </p>
+        <div style="line-height: 2; color: #475569;">
+          {% if profile.about_text %}
+            {{ profile.about_text|linebreaks }}
+          {% else %}
+            <p>طالب هندسة ميكاترونكس، مهتم بفهم وتصميم الأنظمة الهندسية المتكاملة، وبالربط الفعّال بين الهندسة والبرمجيات لبناء حلول تقنية عملية.</p>
+            <p>أستمتع باستكشاف كيفية عمل العتاد (Hardware) والبرمجيات (Software) معاً؛ من فهم الدوائر الإلكترونية ووحدات التحكم الدقيقة (Microcontrollers) مثل Arduino و STM32، إلى تطوير تطبيقات الويب والأنظمة البرمجية باستخدام Python و Django.</p>
+          {% endif %}
+        </div>
+        
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          {% if profile.cv_file %}
+            <a href="{{ profile.cv_file.url }}" download class="btn btn-primary">
+              <i class="fas fa-download me-1"></i> تحميل CV
+            </a>
+          {% else %}
+            <a href="{% static 'Reda_Taha_CV2.pdf' %}" download class="btn btn-primary">
+              <i class="fas fa-download me-1"></i> تحميل CV
+            </a>
+          {% endif %}
+          <a href="#contact" class="btn btn-outline-primary">
+            <i class="fas fa-envelope me-1"></i> أرسل لي رسالة
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- قسم مجالات اهتمامي والخدمات (Focus Areas) -->
+<section class="skills-focus-section" id="services">
+  <div class="container">
+    <div class="section-kicker">AREAS OF EXPERTISE & FOCUS</div>
+    <h2 class="section-title text-center">مجالات اهتمامي</h2>
+    <div class="skills-focus-grid mt-4">
+      {% for area in focus_areas %}
+        <article class="focus-card">
+          <span class="focus-icon"><i class="{{ area.icon }}"></i></span>
+          <h3>{{ area.title }}</h3>
+          <p>{{ area.description }}</p>
+        </article>
+      {% empty %}
+        <article class="focus-card">
+          <span class="focus-icon"><i class="fas fa-code"></i></span>
+          <h3>تطوير البرمجيات</h3>
+          <p>Python · Django · C/C++ · JavaScript · HTML · CSS</p>
+        </article>
+        <article class="focus-card">
+          <span class="focus-icon"><i class="fas fa-microchip"></i></span>
+          <h3>الأنظمة المدمجة</h3>
+          <p>Arduino · Microcontrollers · Sensors · GPIO · Embedded C</p>
+        </article>
+        <article class="focus-card">
+          <span class="focus-icon"><i class="fas fa-bolt"></i></span>
+          <h3>الإلكترونيات</h3>
+          <p>Digital Electronics · Analog Basics · Circuit Analysis · Components</p>
+        </article>
+        <article class="focus-card">
+          <span class="focus-icon"><i class="fas fa-gears"></i></span>
+          <h3>الهندسة والأتمتة</h3>
+          <p>Electrical Fundamentals · Automation · Control Fundamentals · Actuators</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- قسم المشاريع المميزة (Featured Projects) -->
+<section id="projects" class="py-5" style="background-color: #f8fafc;">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="badge-category">FEATURED WORK</span>
+      <h2 class="section-title text-center mt-2" style="color: var(--primary-color);">أبرز المشاريع</h2>
+      <p class="text-muted">مجموعة منتقاة من المشاريع التي قمت بتطويرها في مجالات البرمجة والويب والأنظمة الهندسية</p>
+    </div>
+
+    <div class="row g-4">
+      {% for project in featured_projects %}
+        <div class="col-md-6 col-lg-4">
+          <div class="project-card card h-100">
+            {% if project.image %}
+              <img src="{{ project.image.url }}" class="project-img card-img-top" alt="{{ project.title }}" />
+            {% else %}
+              <img src="{% static 'imeges/Portfolio.png' %}" class="project-img card-img-top" alt="{{ project.title }}" />
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+              <span class="badge-tech mb-2" style="width: fit-content;">{{ project.category.badge_label|default:"Web Platform" }}</span>
+              <h5 class="card-title">{{ project.title }}</h5>
+              <p class="card-text text-muted flex-grow-1">{{ project.subtitle }}</p>
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <a href="{{ project.get_absolute_url }}" class="btn btn-primary btn-sm">
+                  <i class="fas fa-info-circle me-1"></i> تفاصيل المشروع
+                </a>
+                {% if project.demo_url %}
+                  <a href="{{ project.demo_url }}" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener">
+                    <i class="fas fa-external-link-alt me-1"></i> معاينة
+                  </a>
+                {% elif project.github_url %}
+                  <a href="{{ project.github_url }}" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener">
+                    <i class="fab fa-github me-1"></i> GitHub
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-5">
+      <a href="{% url 'portfolio:project_list' %}" class="btn btn-primary btn-lg px-4 py-2">
+        <i class="fas fa-th-large me-1"></i> استعراض كافة المشاريع ({{ featured_projects.count }}+)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- قسم المدونة والملاحظات الهندسية (Engineering Journal) -->
+<section id="journal" class="journal-section py-5">
+  <div class="container">
+    <div class="section-kicker">LEARNING · EXPLORING · DOCUMENTING</div>
+    <h2 class="section-title text-center">Engineering Journal & Blog</h2>
+    <p class="journal-intro">ملاحظات هندسية، تجارب برمجية، وتوثيق عملي لرحلتي في الميكاترونكس والبرمجة لمشاركة المعرفة مع الجميع.</p>
+    
+    <!-- أحدث المقالات -->
+    <div class="row g-4 mt-2 text-start">
+      {% for post in recent_posts %}
+        <div class="col-md-4">
+          <div class="project-card card h-100">
+            {% if post.cover_image %}
+              <img src="{{ post.cover_image.url }}" class="project-img card-img-top" alt="{{ post.title }}" />
+            {% else %}
+              <img src="{% static 'imeges/Portfolio.png' %}" class="project-img card-img-top" alt="{{ post.title }}" />
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+              <span class="badge-category mb-2" style="width: fit-content;">{{ post.category.name|default:"مقالات عامة" }}</span>
+              <h5 class="card-title">{{ post.title }}</h5>
+              <p class="card-text text-muted small flex-grow-1">{{ post.excerpt|truncatewords:20 }}</p>
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <small class="text-muted"><i class="far fa-calendar-alt me-1"></i> {{ post.published_at|date:"d M Y" }}</small>
+                <a href="{{ post.get_absolute_url }}" class="btn btn-primary btn-sm">
+                  <i class="fas fa-book-open me-1"></i> قراءة المقال
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-4 text-center">
+      <a href="{% url 'blog:post_list' %}" class="btn btn-primary journal-cta px-4 py-2">
+        <i class="fas fa-book-reader me-1"></i> تصفح وقراءة كافة المقالات
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- قسم تواصل معي (Contact) -->
+<section id="contact" class="py-5">
+  <div class="container">
+    <h2 class="section-title text-center" style="color: var(--primary-color);">تواصل معي</h2>
+    <p class="text-center text-muted mb-5">هل لديك فكرة مشروع، استفسار تقني، أو ترغب في التعاون؟ لا تتردد في مراسلتي.</p>
+
+    <div class="row g-4">
+      <div class="col-md-5">
+        <div class="contact-info h-100 d-flex flex-column justify-content-between">
+          <div>
+            <h4 style="color: var(--primary-color); font-weight: 700;">معلومات التواصل</h4>
+            <p class="mt-3"><i class="fas fa-envelope text-primary me-2"></i> {{ profile.email|default:"rt684906@gmail.com" }}</p>
+            <p><i class="fas fa-phone text-primary me-2"></i> {{ profile.phone|default:"+201067397686" }}</p>
+            <p><i class="fas fa-map-marker-alt text-primary me-2"></i> {{ profile.location|default:"مصر (Egypt)" }}</p>
+          </div>
+
+          <div class="mt-4">
+            <h5 style="color: var(--primary-color); font-weight: 600;">تابعني وتواصل مباشرة:</h5>
+            <div class="d-flex gap-3 mt-3">
+              <a href="{{ profile.github|default:'https://github.com/Reda-Taha-666' }}" target="_blank" rel="noopener" class="social-icon" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="{{ profile.linkedin|default:'https://www.linkedin.com/in/reda-taha-797a64326' }}" target="_blank" rel="noopener" class="social-icon" title="LinkedIn">
+                <i class="fab fa-linkedin"></i>
+              </a>
+              <a href="https://wa.me/{{ profile.whatsapp|default:'201067397686' }}" target="_blank" rel="noopener" class="social-icon" title="WhatsApp">
+                <i class="fab fa-whatsapp"></i>
+              </a>
+              <a href="{{ profile.facebook|default:'https://www.facebook.com/profile.php?id=100040839361980' }}" target="_blank" rel="noopener" class="social-icon" title="Facebook">
+                <i class="fab fa-facebook"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-7">
+        <div class="card p-4 shadow-sm border-0" style="border-radius: 16px;">
+          <form method="POST" action="{% url 'portfolio:home' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="{{ contact_form.name.id_for_label }}" class="form-label font-weight-bold">الاسم الكريم</label>
+              {{ contact_form.name }}
+            </div>
+            <div class="mb-3">
+              <label for="{{ contact_form.email.id_for_label }}" class="form-label font-weight-bold">البريد الإلكتروني</label>
+              {{ contact_form.email }}
+            </div>
+            <div class="mb-3">
+              <label for="{{ contact_form.message.id_for_label }}" class="form-label font-weight-bold">نص الرسالة</label>
+              {{ contact_form.message }}
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">
+              <i class="fas fa-paper-plane me-1"></i> إرسال الرسالة الآن
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}المدونة والملاحظات الهندسية | {{ site_profile.name_en|default:"Reda Taha" }}{% endblock %}
+
+{% block content %}
+<!-- رأس الصفحة الفرعية -->
+<header class="subpage-hero text-center">
+  <div class="container">
+    <nav class="custom-breadcrumb" aria-label="breadcrumb">
+      <a href="{% url 'portfolio:home' %}"><i class="fas fa-home me-1"></i> الرئيسية</a>
+      <span class="sep">/</span>
+      <span class="current">المدونة والملاحظات الهندسية</span>
+    </nav>
+    <h1>Engineering Journal & Blog</h1>
+    <p class="lead">مكان أشارك فيه دروساً تقنية، أفكاراً معمارية، وتجارب عملية من رحلتي في هندسة الميكاترونكس والبرمجيات.</p>
+  </div>
+</header>
+
+<main class="py-4" style="background-color: #f8fafc; min-height: 60vh;">
+  <div class="container">
+    <!-- شريط البحث السريع -->
+    <form method="GET" action="{% url 'blog:post_list' %}" class="search-box-wrapper">
+      <input type="text" name="q" value="{{ search_query }}" placeholder="ابحث في المقالات (مثل Python, Arduino, Mechatronics, Sensors)..." />
+      <i class="fas fa-search"></i>
+    </form>
+
+    <!-- أزرار الفلترة بالتصنيف -->
+    <div class="filter-controls">
+      <a href="{% url 'blog:post_list' %}" class="filter-btn text-decoration-none {% if active_category == 'all' %}active{% endif %}">
+        <i class="fas fa-border-all me-1"></i> جميع المقالات
+      </a>
+      {% for cat in categories %}
+        <a href="{% url 'blog:post_list' %}?category={{ cat.slug }}" class="filter-btn text-decoration-none {% if active_category == cat.slug %}active{% endif %}">
+          {{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <!-- شبكة بطاقات المقالات -->
+    <div class="row g-4">
+      {% for post in posts %}
+        <div class="col-md-6 col-lg-4">
+          <div class="project-card card h-100">
+            {% if post.cover_image %}
+              <img src="{{ post.cover_image.url }}" class="project-img card-img-top" alt="{{ post.title }}" />
+            {% else %}
+              <img src="{% static 'imeges/Portfolio.png' %}" class="project-img card-img-top" alt="{{ post.title }}" />
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-category">{{ post.category.name|default:"مقال" }}</span>
+                <small class="text-muted"><i class="far fa-clock me-1"></i> {{ post.read_time }}</small>
+              </div>
+              <h5 class="card-title">{{ post.title }}</h5>
+              <p class="card-text text-muted flex-grow-1">{{ post.excerpt|truncatewords:25 }}</p>
+              
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <span class="small text-muted"><i class="far fa-calendar-alt me-1"></i> {{ post.published_at|date:"d M Y" }}</span>
+                <a href="{{ post.get_absolute_url }}" class="btn btn-primary btn-sm">
+                  <i class="fas fa-book-open me-1"></i> قراءة المقال
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="text-center py-5">
+          <i class="fas fa-file-alt text-muted" style="font-size: 50px;"></i>
+          <h4 class="mt-3 text-muted">لم يتم العثور على مقالات مطابقة</h4>
+          <p class="text-muted">جرب البحث بكلمات أخرى أو عرض كل المقالات.</p>
+          <a href="{% url 'blog:post_list' %}" class="btn btn-outline-primary mt-2">عرض كل المقالات</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</main>
+{% endblock %}

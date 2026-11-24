@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ post.meta_title|default:post.title }} | {{ site_profile.name_en|default:"Reda Taha" }}{% endblock %}
+
+{% block seo %}
+<meta name="description" content="{{ post.meta_description|default:post.excerpt }}">
+<meta name="keywords" content="{{ post.meta_keywords|default:post.category.name }}">
+<meta name="author" content="{{ post.author_name }}">
+<meta property="og:title" content="{{ post.title }}">
+<meta property="og:description" content="{{ post.excerpt }}">
+<meta property="og:image" content="{% if post.cover_image %}{{ post.cover_image.url }}{% else %}{% static 'imeges/Portfolio.png' %}{% endif %}">
+<meta property="og:type" content="article">
+{% endblock %}
+
+{% block content %}
+<!-- رأس المقال والمسار -->
+<header class="subpage-hero text-center">
+  <div class="container">
+    <nav class="custom-breadcrumb" aria-label="breadcrumb">
+      <a href="{% url 'portfolio:home' %}"><i class="fas fa-home me-1"></i> الرئيسية</a>
+      <span class="sep">/</span>
+      <a href="{% url 'blog:post_list' %}">المدونة</a>
+      <span class="sep">/</span>
+      <span class="current">{{ post.title|truncatewords:6 }}</span>
+    </nav>
+    <div class="mb-2">
+      <span class="badge-category">{{ post.category.name|default:"مقال هندسي" }}</span>
+    </div>
+    <h1 style="max-width: 900px; margin: 0 auto 15px;">{{ post.title }}</h1>
+    <p class="lead" style="max-width: 800px; margin: 0 auto;">{{ post.excerpt }}</p>
+  </div>
+</header>
+
+<main class="py-5" style="background-color: #f8fafc;">
+  <div class="container">
+    <div class="blog-post-container">
+      <!-- شريط معلومات النشر والمؤلف -->
+      <div class="article-meta-bar">
+        <span><i class="far fa-user text-primary"></i> <strong>{{ post.author_name }}</strong></span>
+        <span><i class="far fa-calendar-alt text-primary"></i> {{ post.published_at|date:"d M Y" }}</span>
+        <span><i class="far fa-clock text-primary"></i> {{ post.read_time }}</span>
+        <span><i class="far fa-eye text-primary"></i> {{ post.views_count }} مشاهدة</span>
+      </div>
+
+      <!-- صورة غلاف المقال -->
+      <div class="article-cover">
+        {% if post.cover_image %}
+          <img src="{{ post.cover_image.url }}" alt="{{ post.title }}" />
+        {% else %}
+          <img src="{% static 'imeges/Portfolio.png' %}" alt="{{ post.title }}" />
+        {% endif %}
+      </div>
+
+      <!-- متن المقال كاملاً -->
+      <article class="article-body card p-4 p-md-5 border-0 shadow-sm" style="border-radius: 16px;">
+        {{ post.content|safe }}
+      </article>
+
+      <!-- صندوق أزرار المشاركة -->
+      <div class="share-section">
+        <div>
+          <strong style="color: var(--primary-color);"><i class="fas fa-share-alt me-1"></i> شارك هذا المقال مع زملائك:</strong>
+        </div>
+        <div class="share-links">
+          <a href="https://twitter.com/intent/tweet?text={{ post.title|urlencode }}&url={{ request.build_absolute_uri|urlencode }}" class="share-btn twitter" target="_blank" rel="noopener" title="مشاركة على Twitter"><i class="fab fa-twitter"></i></a>
+          <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri|urlencode }}" class="share-btn linkedin" target="_blank" rel="noopener" title="مشاركة على LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="https://api.whatsapp.com/send?text={{ post.title|urlencode }}%20{{ request.build_absolute_uri|urlencode }}" class="share-btn whatsapp" target="_blank" rel="noopener" title="مشاركة عبر WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri|urlencode }}" class="share-btn facebook" target="_blank" rel="noopener" title="مشاركة على Facebook"><i class="fab fa-facebook-f"></i></a>
+          <button class="share-btn copy" id="shareCopy" title="نسخ رابط المقال"><i class="fas fa-link"></i></button>
+        </div>
+      </div>
+
+      <!-- بطاقة كاتب المقال -->
+      <div class="author-box">
+        {% if site_profile.profile_image %}
+          <img src="{{ site_profile.profile_image.url }}" alt="{{ site_profile.name }}" class="author-avatar" />
+        {% else %}
+          <img src="{% static 'imeges/Reda2.jpg' %}" alt="{{ site_profile.name }}" class="author-avatar" />
+        {% endif %}
+        <div class="author-info">
+          <h4>{{ site_profile.name|default:"رضا طه" }} · {{ site_profile.name_en|default:"Reda Taha" }}</h4>
+          <p>
+            {{ site_profile.bio_lead|default:"طالب هندسة ميكاترونكس ومطور برمجيات مهتم بالأنظمة المدمجة، إنترنت الأشياء (IoT)، وتطوير منصات الويب باستخدام Python و Django." }}
+          </p>
+          <div class="d-flex gap-2">
+            <a href="{{ site_profile.github|default:'https://github.com/Reda-Taha-666' }}" target="_blank" rel="noopener" class="text-secondary me-2"><i class="fab fa-github fa-lg"></i></a>
+            <a href="{{ site_profile.linkedin|default:'https://www.linkedin.com/in/reda-taha-797a64326' }}" target="_blank" rel="noopener" class="text-secondary me-2"><i class="fab fa-linkedin fa-lg"></i></a>
+            <a href="{% url 'portfolio:home' %}#contact" class="text-secondary"><i class="fas fa-envelope fa-lg"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- التنقل بين المقال السابق والتالي -->
+      <div class="post-navigation">
+        {% if prev_post %}
+          <a href="{{ prev_post.get_absolute_url }}" class="post-nav-card">
+            <div class="nav-subtitle"><i class="fas fa-arrow-right me-1"></i> المقال السابق</div>
+            <div class="nav-title">{{ prev_post.title }}</div>
+          </a>
+        {% else %}
+          <div></div>
+        {% endif %}
+
+        {% if next_post %}
+          <a href="{{ next_post.get_absolute_url }}" class="post-nav-card text-end">
+            <div class="nav-subtitle">المقال التالي <i class="fas fa-arrow-left ms-1"></i></div>
+            <div class="nav-title">{{ next_post.title }}</div>
+          </a>
+        {% endif %}
+      </div>
+
+      <!-- قسم التعليقات والمناقشات التفاعلي -->
+      <div class="card p-4 p-md-5 border-0 shadow-sm mt-4" style="border-radius: 16px;" id="commentsSection">
+        <h4 class="mb-4" style="color: var(--primary-color); font-weight: 700;">
+          <i class="far fa-comments me-2 text-primary"></i> اترك رأيك أو استفسارك الهندسي
+        </h4>
+        
+        <!-- نموذج إضافة تعليق -->
+        <form method="POST" action="{{ post.get_absolute_url }}">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="{{ comment_form.name.id_for_label }}" class="form-label small font-weight-bold">الاسم</label>
+              {{ comment_form.name }}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ comment_form.email.id_for_label }}" class="form-label small font-weight-bold">البريد الإلكتروني (لن ينشر)</label>
+              {{ comment_form.email }}
+            </div>
+            <div class="col-12">
+              <label for="{{ comment_form.message.id_for_label }}" class="form-label small font-weight-bold">التعليق أو الاستفسار</label>
+              {{ comment_form.message }}
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="fas fa-paper-plane me-1"></i> نشر التعليق
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- قائمة التعليقات المعتمدة -->
+        <div class="mt-5 border-top pt-4">
+          <h5 class="mb-3" style="color: var(--primary-color);">التعليقات والمناقشات ({{ comments.count }})</h5>
+          {% for c in comments %}
+            <div class="d-flex gap-3 mb-3 p-3 bg-light rounded-3">
+              <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; flex-shrink: 0; font-weight: 700;">
+                {{ c.name|slice:":1" }}
+              </div>
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h6 class="mb-1 font-weight-bold">{{ c.name }}</h6>
+                  <span class="text-muted small">{{ c.created_at|timesince }} مضت</span>
+                </div>
+                <p class="mb-0 text-muted small" style="line-height: 1.8;">{{ c.message|linebreaksbr }}</p>
+              </div>
+            </div>
+          {% empty %}
+            <p class="text-muted">كن أول من يشارك برأيه ويعلق على هذا المقال!</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- زر العودة لجميع المقالات -->
+      <div class="text-center mt-4">
+        <a href="{% url 'blog:post_list' %}" class="btn btn-outline-primary px-4 py-2">
+          <i class="fas fa-arrow-right me-1"></i> العودة لقائمة المقالات
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- إشعار نسخ الرابط (Toast) -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1055;">
+  <div id="copyToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body">
+        <i class="fas fa-check-circle me-1"></i> تم نسخ رابط المقال بنجاح!
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const copyBtn = document.getElementById('shareCopy');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const toastEl = document.getElementById('copyToast');
+        const toast = new bootstrap.Toast(toastEl);
+        toast.show();
+      });
+    });
+  }
+</script>
+{% endblock %}

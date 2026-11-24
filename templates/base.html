@@ -1,0 +1,160 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <title>{% block title %}{{ site_profile.name|default:"رضا طه" }} | {{ site_profile.title|default:"مهندس ميكاترونكس ومطور برمجيات" }}{% endblock %}</title>
+  
+  <link rel="shortcut icon" href="{% static 'imeges/icon.webp' %}" type="image/x-icon" />
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="{% static 'css/style_redesign.css' %}" />
+
+  <!-- SEO Meta Tags -->
+  {% block seo %}
+  <meta name="description" content="{{ site_profile.meta_description|default:'الموقع الشخصي لرضا طه - مهندس ميكاترونكس ومطور برمجيات مهتم بالأنظمة المدمجة، تطوير الويب، والأتمتة الذكية.' }}">
+  <meta name="keywords" content="{{ site_profile.meta_keywords|default:'Reda Taha, رضا طه, ميكاترونكس, Python, Django, C++, Embedded Systems, Arduino' }}">
+  <meta name="author" content="{{ site_profile.name_en|default:'Reda Taha' }}">
+  <meta property="og:title" content="{{ site_profile.name|default:'رضا طه' }} | {{ site_profile.title|default:'Portfolio' }}">
+  <meta property="og:description" content="{{ site_profile.meta_description|default:'مهندس ميكاترونكس ومطور برمجيات مهتم بربط النظرية الهندسية بالتطبيقات العملية.' }}">
+  <meta property="og:image" content="{% if site_profile.profile_image %}{{ site_profile.profile_image.url }}{% else %}{% static 'imeges/icon.webp' %}{% endif %}">
+  <meta property="og:type" content="website">
+  {% endblock %}
+
+  <!-- Extra CSS Block -->
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+  <!-- شريط التنقل الرئيسي -->
+  <nav class="navbar navbar-expand-lg fixed-top custom-navbar">
+    <div class="container">
+      <!-- الشعار / Logo -->
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'portfolio:home' %}#home">
+        <img src="{% static 'imeges/coding.webp' %}" alt="Reda Taha Logo" height="38" />
+        <span style="font-weight: 800; color: var(--primary-color);">{{ site_profile.name_en|default:"Reda Taha" }}</span>
+      </a>
+
+      <!-- زر القائمة في الجوال -->
+      <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="فتح القائمة">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- روابط سطح المكتب -->
+      <div class="collapse navbar-collapse d-none d-lg-flex">
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'portfolio:home' %}#home">الرئيسية</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'portfolio:home' %}#about">من أنا</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'portfolio:home' %}#services">مجالات اهتمامي</a></li>
+          <li class="nav-item"><a class="nav-link {% if 'project' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'portfolio:project_list' %}">المشاريع</a></li>
+          <li class="nav-item"><a class="nav-link {% if 'post' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'blog:post_list' %}">المدونة</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'portfolio:home' %}#contact">تواصل</a></li>
+        </ul>
+        {% if site_profile.cv_file %}
+          <a href="{{ site_profile.cv_file.url }}" download class="btn btn-primary ms-lg-3">
+            <i class="fas fa-file-download me-1"></i> السيرة الذاتية
+          </a>
+        {% else %}
+          <a href="{% static 'Reda_Taha_CV2.pdf' %}" download class="btn btn-primary ms-lg-3">
+            <i class="fas fa-file-download me-1"></i> السيرة الذاتية
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- القائمة الجانبية للجوال -->
+  <div class="offcanvas offcanvas-start custom-offcanvas" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="mobileMenuLabel">القائمة الرئيسية</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="إغلاق"></button>
+    </div>
+    <div class="offcanvas-body">
+      <ul class="navbar-nav mb-4">
+        <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'portfolio:home' %}#home"><i class="fas fa-home me-2"></i> الرئيسية</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'portfolio:home' %}#about"><i class="fas fa-user me-2"></i> من أنا</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'portfolio:home' %}#services"><i class="fas fa-layer-group me-2"></i> مجالات اهتمامي</a></li>
+        <li class="nav-item"><a class="nav-link {% if 'project' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'portfolio:project_list' %}"><i class="fas fa-laptop-code me-2"></i> المشاريع</a></li>
+        <li class="nav-item"><a class="nav-link {% if 'post' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'blog:post_list' %}"><i class="fas fa-pen-nib me-2"></i> المدونة</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'portfolio:home' %}#contact"><i class="fas fa-envelope me-2"></i> تواصل معي</a></li>
+      </ul>
+      {% if site_profile.cv_file %}
+        <a href="{{ site_profile.cv_file.url }}" download class="btn btn-primary w-100">
+          <i class="fas fa-file-download me-1"></i> تحميل السيرة الذاتية
+        </a>
+      {% else %}
+        <a href="{% static 'Reda_Taha_CV2.pdf' %}" download class="btn btn-primary w-100">
+          <i class="fas fa-file-download me-1"></i> تحميل السيرة الذاتية
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- تنبيهات ورسائل النظام (Django Messages) -->
+  {% if messages %}
+    <div class="container mt-4 pt-4">
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+          <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %} me-2"></i>
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- المحتوى الأساسي للصفحة -->
+  {% block content %}{% endblock %}
+
+  <!-- تذييل الصفحة (Footer) -->
+  <footer class="text-center text-white py-4 mt-auto">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <p class="mb-0">© {% now "Y" %} {{ site_profile.name_en|default:"Reda Taha" }} · Mechatronics Engineer & Software Developer</p>
+        <div class="d-flex gap-3">
+          <a href="{% url 'portfolio:home' %}#home" class="text-white-50 text-decoration-none">الرئيسية</a>
+          <a href="{% url 'portfolio:project_list' %}" class="text-white-50 text-decoration-none">المشاريع</a>
+          <a href="{% url 'blog:post_list' %}" class="text-white-50 text-decoration-none">المدونة</a>
+          <a href="{% url 'admin:index' %}" class="text-white-50 text-decoration-none" target="_blank"><i class="fas fa-user-shield me-1"></i> الإدارة</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- زر الصعود لأعلى -->
+  <a href="#" class="back-to-top" id="backToTop" aria-label="صعود لأعلى الصفحة">
+    <i class="fas fa-chevron-up"></i>
+  </a>
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- سكربت التمرير وزر الصعود العام -->
+  <script>
+    const backBtn = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backBtn.classList.add('show');
+      } else {
+        backBtn.classList.remove('show');
+      }
+    });
+    backBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>
