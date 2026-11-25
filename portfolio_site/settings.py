@@ -12,9 +12,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-reda-taha-portfolio-key-secret-2026-prod-dev')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
+# DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
+DEBUG = os.environ.get('DJANGO_DEBUG', 'Fulse') == 'Fulse'
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['RedaTaha66.pythonanywhere.com']
 
 # Application definition
 INSTALLED_APPS = [

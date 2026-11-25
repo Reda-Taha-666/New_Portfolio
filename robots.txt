@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://reda-taha-666.github.io/sitemap.xml
+
+Sitemap: https://redataha66.pythonanywhere.com/sitemap.xml
