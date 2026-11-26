@@ -3,7 +3,7 @@ from django.urls import reverse
 from .models import Project
 
 class StaticViewSitemap(Sitemap):
-    priority = 1.0
+    priority = 0.9
     changefreq = 'weekly'
 
     def items(self):
@@ -15,7 +15,7 @@ class StaticViewSitemap(Sitemap):
 
 class ProjectSitemap(Sitemap):
     changefreq = 'monthly'
-    priority = 0.8
+    priority = 0.7
 
     def items(self):
         return Project.objects.all()

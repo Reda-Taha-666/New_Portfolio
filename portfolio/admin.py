@@ -64,7 +64,6 @@ class SkillAdmin(admin.ModelAdmin):
 @admin.register(ProjectCategory)
 class ProjectCategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug', 'filter_key', 'badge_label')
-    prepopulated_fields = {'slug': ('name',)}
 
 
 class ProjectImageInline(admin.TabularInline):
@@ -79,7 +78,6 @@ class ProjectAdmin(admin.ModelAdmin):
     list_filter = ('category', 'status', 'is_featured')
     list_editable = ('status', 'is_featured', 'order')
     search_fields = ('title', 'subtitle', 'description', 'tech_stack')
-    prepopulated_fields = {'slug': ('title',)}
     inlines = [ProjectImageInline]
 
     fieldsets = (
@@ -103,10 +101,15 @@ class ProjectAdmin(admin.ModelAdmin):
 class ContactMessageAdmin(admin.ModelAdmin):
     list_display = ('name', 'email', 'subject', 'created_at', 'is_read')
     list_filter = ('is_read', 'created_at')
+    date_hierarchy = 'created_at'
     search_fields = ('name', 'email', 'message')
     readonly_fields = ('name', 'email', 'subject', 'message', 'created_at')
-    actions = ['mark_as_read']
+    actions = ['mark_as_read', 'mark_as_unread']
 
     def mark_as_read(self, request, queryset):
         queryset.update(is_read=True)
     mark_as_read.short_description = "تعليم الرسائل المحددة كمقروءة"
+
+    def mark_as_unread(self, request, queryset):
+        queryset.update(is_read=False)
+    mark_as_unread.short_description = "تعليم الرسائل المحددة كغير مقروءة"

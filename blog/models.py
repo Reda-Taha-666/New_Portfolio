@@ -1,10 +1,24 @@
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import slugify
+
+
+def build_unique_slug(instance, value):
+    base_slug = slugify(value, allow_unicode=True) or str(instance.pk or 'item')
+    slug = base_slug
+    suffix = 2
+    existing = type(instance).objects.all()
+    if instance.pk:
+        existing = existing.exclude(pk=instance.pk)
+    while existing.filter(slug=slug).exists():
+        slug = f'{base_slug}-{suffix}'
+        suffix += 1
+    return slug
 
 class Category(models.Model):
     name = models.CharField(max_length=100, verbose_name='اسم التصنيف')
-    slug = models.SlugField(unique=True, allow_unicode=True, verbose_name='الاسم اللطيف (Slug)')
+    slug = models.SlugField(unique=True, allow_unicode=True, blank=True, verbose_name='الاسم اللطيف (Slug)')
     description = models.TextField(blank=True, verbose_name='وصف التصنيف')
     filter_key = models.CharField(max_length=50, default='all', help_text='مفتاح الفلترة (مثل: mechatronics, embedded, programming)', verbose_name='مفتاح الفلترة')
 
@@ -15,10 +29,15 @@ class Category(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = build_unique_slug(self, self.name)
+        super().save(*args, **kwargs)
+
 
 class Tag(models.Model):
     name = models.CharField(max_length=60, verbose_name='اسم الوسم')
-    slug = models.SlugField(unique=True, allow_unicode=True, verbose_name='الاسم اللطيف (Slug)')
+    slug = models.SlugField(unique=True, allow_unicode=True, blank=True, verbose_name='الاسم اللطيف (Slug)')
 
     class Meta:
         verbose_name = 'وسم (Tag)'
@@ -27,10 +46,15 @@ class Tag(models.Model):
     def __str__(self):
         return f"#{self.name}"
 
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = build_unique_slug(self, self.name)
+        super().save(*args, **kwargs)
+
 
 class Post(models.Model):
     title = models.CharField(max_length=250, verbose_name='عنوان المقال')
-    slug = models.SlugField(unique=True, allow_unicode=True, verbose_name='الاسم اللطيف (Slug في الرابط)')
+    slug = models.SlugField(unique=True, allow_unicode=True, blank=True, verbose_name='الاسم اللطيف (Slug في الرابط)')
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name='posts', verbose_name='التصنيف')
     tags = models.ManyToManyField(Tag, blank=True, related_name='posts', verbose_name='الوسوم')
     
@@ -38,6 +62,7 @@ class Post(models.Model):
     content = models.TextField(help_text='محتوى المقال كاملاً مع دعم كود HTML والأكواد البرمجية', verbose_name='نص المقال')
     
     cover_image = models.ImageField(upload_to='blog/', blank=True, null=True, verbose_name='صورة غلاف المقال')
+    cover_image_url = models.URLField(blank=True, verbose_name='رابط صورة الغلاف', help_text='استخدم هذا الحقل إذا لم ترفع ملف صورة.')
     author_name = models.CharField(max_length=100, default='رضا طه (Reda Taha)', verbose_name='اسم الكاتب')
     read_time = models.CharField(max_length=50, default='5 دقائق قراءة', verbose_name='مدة القراءة التقريبية')
     views_count = models.PositiveIntegerField(default=0, verbose_name='عدد المشاهدات')
@@ -60,6 +85,17 @@ class Post(models.Model):
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = build_unique_slug(self, self.title)
+        super().save(*args, **kwargs)
+
+    @property
+    def cover_image_display_url(self):
+        if self.cover_image:
+            return self.cover_image.url
+        return self.cover_image_url
 
     def get_absolute_url(self):
         return reverse('blog:post_detail', kwargs={'slug': self.slug})

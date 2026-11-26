@@ -3,10 +3,10 @@ from .models import Post
 
 class PostSitemap(Sitemap):
     changefreq = 'weekly'
-    priority = 0.9
+    priority = 0.8
 
     def items(self):
-        return Post.objects.filter(is_published=True)
+        return Post.objects.filter(is_published=True).order_by('-updated_at')
 
     def lastmod(self, obj):
         return obj.updated_at

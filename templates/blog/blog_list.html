@@ -42,8 +42,8 @@
       {% for post in posts %}
         <div class="col-md-6 col-lg-4">
           <div class="project-card card h-100">
-            {% if post.cover_image %}
-              <img src="{{ post.cover_image.url }}" class="project-img card-img-top" alt="{{ post.title }}" />
+            {% if post.cover_image_display_url %}
+              <img src="{{ post.cover_image_display_url }}" class="project-img card-img-top" alt="{{ post.title }}" />
             {% else %}
               <img src="{% static 'imeges/Portfolio.png' %}" class="project-img card-img-top" alt="{{ post.title }}" />
             {% endif %}

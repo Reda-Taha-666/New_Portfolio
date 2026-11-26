@@ -2,6 +2,20 @@ from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
 
+
+def build_unique_slug(instance, value):
+    base_slug = slugify(value, allow_unicode=True) or str(instance.pk or 'item')
+    slug = base_slug
+    suffix = 2
+    existing = type(instance).objects.all()
+    if instance.pk:
+        existing = existing.exclude(pk=instance.pk)
+    while existing.filter(slug=slug).exists():
+        slug = f'{base_slug}-{suffix}'
+        suffix += 1
+    return slug
+
+
 class Profile(models.Model):
     name = models.CharField(max_length=150, default='رضا طه', verbose_name='الاسم الكامل')
     name_en = models.CharField(max_length=150, default='Reda Taha', verbose_name='الاسم بالإنجليزية')
@@ -85,7 +99,7 @@ class Skill(models.Model):
 
 class ProjectCategory(models.Model):
     name = models.CharField(max_length=100, verbose_name='اسم التصنيف')
-    slug = models.SlugField(unique=True, allow_unicode=True, verbose_name='الاسم اللطيف (Slug)')
+    slug = models.SlugField(unique=True, allow_unicode=True, blank=True, verbose_name='الاسم اللطيف (Slug)')
     badge_label = models.CharField(max_length=100, default='Web Platform', verbose_name='نص الشارة العلوية')
     filter_key = models.CharField(max_length=50, default='web', help_text='مفتاح الفلترة (مثال: web, embedded, frontend)', verbose_name='مفتاح الفلترة')
 
@@ -96,10 +110,15 @@ class ProjectCategory(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = build_unique_slug(self, self.name)
+        super().save(*args, **kwargs)
+
 
 class Project(models.Model):
     title = models.CharField(max_length=200, verbose_name='عنوان المشروع')
-    slug = models.SlugField(unique=True, allow_unicode=True, verbose_name='الاسم اللطيف (Slug في الرابط)')
+    slug = models.SlugField(unique=True, allow_unicode=True, blank=True, verbose_name='الاسم اللطيف (Slug في الرابط)')
     subtitle = models.CharField(max_length=300, verbose_name='وصف فرعي مختصر')
     category = models.ForeignKey(ProjectCategory, on_delete=models.SET_NULL, null=True, related_name='projects', verbose_name='التصنيف')
     image = models.ImageField(upload_to='projects/', blank=True, null=True, verbose_name='صورة الغلاف')
@@ -137,6 +156,11 @@ class Project(models.Model):
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = build_unique_slug(self, self.title)
+        super().save(*args, **kwargs)
 
     def get_absolute_url(self):
         return reverse('portfolio:project_detail', kwargs={'slug': self.slug})

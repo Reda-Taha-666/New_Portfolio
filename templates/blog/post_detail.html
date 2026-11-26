@@ -5,11 +5,11 @@
 
 {% block seo %}
 <meta name="description" content="{{ post.meta_description|default:post.excerpt }}">
-<meta name="keywords" content="{{ post.meta_keywords|default:post.category.name }}">
+<meta name="keywords" content="{% if post.meta_keywords %}{{ post.meta_keywords }}{% elif post.category %}{{ post.category.name }}{% else %}مقالات عامة{% endif %}">
 <meta name="author" content="{{ post.author_name }}">
 <meta property="og:title" content="{{ post.title }}">
 <meta property="og:description" content="{{ post.excerpt }}">
-<meta property="og:image" content="{% if post.cover_image %}{{ post.cover_image.url }}{% else %}{% static 'imeges/Portfolio.png' %}{% endif %}">
+<meta property="og:image" content="{% if post.cover_image_display_url %}{{ post.cover_image_display_url }}{% else %}{% static 'imeges/Portfolio.png' %}{% endif %}">
 <meta property="og:type" content="article">
 {% endblock %}
 
@@ -45,8 +45,8 @@
 
       <!-- صورة غلاف المقال -->
       <div class="article-cover">
-        {% if post.cover_image %}
-          <img src="{{ post.cover_image.url }}" alt="{{ post.title }}" />
+        {% if post.cover_image_display_url %}
+          <img src="{{ post.cover_image_display_url }}" alt="{{ post.title }}" />
         {% else %}
           <img src="{% static 'imeges/Portfolio.png' %}" alt="{{ post.title }}" />
         {% endif %}

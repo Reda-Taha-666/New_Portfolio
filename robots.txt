@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-
-
+Disallow: /admin/
 Sitemap: https://redataha66.pythonanywhere.com/sitemap.xml

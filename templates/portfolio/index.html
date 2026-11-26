@@ -189,8 +189,8 @@
       {% for post in recent_posts %}
         <div class="col-md-4">
           <div class="project-card card h-100">
-            {% if post.cover_image %}
-              <img src="{{ post.cover_image.url }}" class="project-img card-img-top" alt="{{ post.title }}" />
+            {% if post.cover_image_display_url %}
+              <img src="{{ post.cover_image_display_url }}" class="project-img card-img-top" alt="{{ post.title }}" />
             {% else %}
               <img src="{% static 'imeges/Portfolio.png' %}" class="project-img card-img-top" alt="{{ post.title }}" />
             {% endif %}
@@ -256,7 +256,7 @@
 
       <div class="col-md-7">
         <div class="card p-4 shadow-sm border-0" style="border-radius: 16px;">
-          <form method="POST" action="{% url 'portfolio:home' %}">
+          <form method="POST" action="{% url 'portfolio:contact_submit' %}">
             {% csrf_token %}
             <div class="mb-3">
               <label for="{{ contact_form.name.id_for_label }}" class="form-label font-weight-bold">الاسم الكريم</label>

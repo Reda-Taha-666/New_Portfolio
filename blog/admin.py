@@ -4,7 +4,6 @@ from .models import Category, Tag, Post, Comment
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug', 'filter_key', 'posts_count')
-    prepopulated_fields = {'slug': ('name',)}
 
     def posts_count(self, obj):
         return obj.posts.count()
@@ -14,7 +13,6 @@ class CategoryAdmin(admin.ModelAdmin):
 @admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug')
-    prepopulated_fields = {'slug': ('name',)}
 
 
 class CommentInline(admin.TabularInline):
@@ -30,13 +28,12 @@ class PostAdmin(admin.ModelAdmin):
     list_filter = ('is_published', 'category', 'published_at')
     list_editable = ('is_published',)
     search_fields = ('title', 'excerpt', 'content')
-    prepopulated_fields = {'slug': ('title',)}
     filter_horizontal = ('tags',)
     inlines = [CommentInline]
 
     fieldsets = (
         ('المعلومات الأساسية', {
-            'fields': ('title', 'slug', 'category', 'tags', 'cover_image', 'is_published', 'published_at')
+            'fields': ('title', 'slug', 'category', 'tags', 'cover_image', 'cover_image_url', 'is_published', 'published_at')
         }),
         ('بيانات القراءة والمؤلف', {
             'fields': ('author_name', 'read_time', 'views_count')

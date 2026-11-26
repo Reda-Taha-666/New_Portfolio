@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.views.decorators.http import require_POST
 from django.db.models import Q
 from .models import Profile, FocusArea, SkillCategory, ProjectCategory, Project, ContactMessage
 from .forms import ContactForm
@@ -13,16 +14,7 @@ def home(request):
     featured_projects = Project.objects.filter(is_featured=True)[:6]
     recent_posts = Post.objects.filter(is_published=True)[:3]
     
-    if request.method == 'POST':
-        form = ContactForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'شكراً لتواصلك! تم استلام رسالتك بنجاح وسأقوم بالرد عليك في أقرب وقت.')
-            return redirect('portfolio:home')
-        else:
-            messages.error(request, 'حدث خطأ في إرسال الرسالة، يرجى التأكد من صحة البيانات.')
-    else:
-        form = ContactForm()
+    form = ContactForm()
 
     context = {
         'profile': profile,
@@ -80,13 +72,13 @@ def project_detail(request, slug):
     return render(request, 'portfolio/project_detail.html', context)
 
 
+@require_POST
 def contact_submit(request):
     """معالجة نموذج الاتصال من أي صفحة"""
-    if request.method == 'POST':
-        form = ContactForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'تم إرسال رسالتك بنجاح! شكراً لك.')
-        else:
-            messages.error(request, 'يرجى تصحيح الأخطاء في نموذج الإرسال.')
-    return redirect(request.META.get('HTTP_REFERER', 'portfolio:home'))
+    form = ContactForm(request.POST)
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'تم إرسال رسالتك بنجاح! شكراً لك.')
+    else:
+        messages.error(request, 'يرجى التأكد من صحة البيانات وإكمال جميع الحقول المطلوبة.')
+    return redirect('portfolio:home')
