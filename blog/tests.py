@@ -4,6 +4,23 @@ from .models import Category, Post, Tag
 
 
 class ArabicSlugTests(TestCase):
+    def test_post_generates_seo_and_sanitizes_html_content(self):
+        category = Category.objects.create(name='هندسة ميكاترونكس')
+        post = Post.objects.create(
+            title='مقال باللغة العربية',
+            category=category,
+            excerpt='مقدمة <strong>مختصرة</strong>',
+            content='<p>محتوى <em>منسق</em><script>alert(1)</script></p>',
+        )
+
+        self.assertEqual(post.meta_title, post.title)
+        self.assertEqual(post.meta_description, 'مقدمة مختصرة')
+        self.assertEqual(post.meta_keywords, 'هندسة ميكاترونكس, مقال باللغة العربية')
+
+        response = self.client.get(post.get_absolute_url())
+        self.assertContains(response, '<em>منسق</em>')
+        self.assertNotContains(response, 'alert(1)')
+
     def test_blog_models_generate_unique_arabic_slugs(self):
         category = Category.objects.create(name='هندسة ميكاترونكس')
         tag = Tag.objects.create(name='برمجة بايثون')

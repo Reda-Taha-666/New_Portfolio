@@ -52,7 +52,7 @@
             <i class="fas fa-align-right text-primary me-2"></i> نبذة عن المشروع
           </h3>
           <div style="line-height: 2; color: #475569; font-size: 16px;">
-            {{ project.description|linebreaks }}
+            {{ project.description_html }}
           </div>
         </div>
 
@@ -77,7 +77,7 @@
               <i class="fas fa-lightbulb text-info me-2"></i> التحديات الهندسية والحلول المطبقة
             </h3>
             <div style="line-height: 2; color: #475569; font-size: 15px;">
-              {{ project.challenges|safe|linebreaks }}
+              {{ project.challenges|linebreaks }}
             </div>
           </div>
         {% endif %}

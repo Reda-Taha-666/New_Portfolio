@@ -8,6 +8,48 @@ from blog.models import Post
 
 
 class PortfolioSubmissionTests(TestCase):
+    def test_project_generates_seo_and_renders_sanitized_html(self):
+        category = ProjectCategory.objects.create(name='مشاريع هندسية')
+        project = Project.objects.create(
+            title='منصة هندسية',
+            subtitle='وصف مختصر',
+            category=category,
+            description='<p>شرح <strong>مهم</strong><script>alert(1)</script><img src=x onerror=alert(2)></p>',
+            features='ميزة أولى',
+            tech_stack='Django, Python',
+            challenges='<script>alert(3)</script>',
+        )
+
+        self.assertEqual(project.meta_title, project.title)
+        self.assertEqual(project.meta_description, 'شرح مهم')
+        self.assertEqual(project.meta_keywords, 'مشاريع هندسية, Django, Python')
+
+        response = self.client.get(project.get_absolute_url())
+        self.assertContains(response, '<strong>مهم</strong>')
+        self.assertNotContains(response, 'alert(1)')
+        self.assertNotContains(response, 'alert(2)')
+        self.assertNotContains(response, '<script>alert(3)</script>')
+
+    def test_project_preserves_custom_seo_fields(self):
+        project = Project.objects.create(
+            title='منصة هندسية',
+            subtitle='وصف مختصر',
+            description='شرح المشروع',
+            features='ميزة أولى',
+            tech_stack='Django',
+            meta_title='عنوان مخصص',
+            meta_description='وصف مخصص',
+            meta_keywords='كلمات مخصصة',
+        )
+
+        self.assertEqual(project.meta_title, 'عنوان مخصص')
+        self.assertEqual(project.meta_description, 'وصف مخصص')
+        self.assertEqual(project.meta_keywords, 'كلمات مخصصة')
+
+    def test_admin_requires_authentication(self):
+        response = self.client.get(reverse('admin:index'))
+        self.assertRedirects(response, f'{reverse("admin:login")}?next={reverse("admin:index")}')
+
     def test_contact_submission_is_saved_and_visible_in_admin(self):
         response = self.client.post(
             reverse('portfolio:contact_submit'),

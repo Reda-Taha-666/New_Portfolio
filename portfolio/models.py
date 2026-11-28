@@ -1,6 +1,17 @@
 from django.db import models
 from django.urls import reverse
+from django.utils.html import strip_tags
+from django.utils.safestring import mark_safe
 from django.utils.text import slugify
+
+from portfolio_site.security import render_safe_html
+
+
+def build_meta_description(value, fallback=''):
+    text = ' '.join(strip_tags(render_safe_html(value or fallback)).split())
+    if len(text) > 160:
+        return f'{text[:157].rstrip()}...'
+    return text
 
 
 def build_unique_slug(instance, value):
@@ -128,7 +139,10 @@ class Project(models.Model):
     github_url = models.URLField(blank=True, verbose_name='رابط الكود على GitHub')
     
     # المحتوى التفصيلي للمشروع
-    description = models.TextField(verbose_name='نبذة وشرح المشروع بالتفصيل')
+    description = models.TextField(
+        help_text='يدعم HTML آمن؛ تُنظف الوسوم والخصائص قبل العرض.',
+        verbose_name='نبذة وشرح المشروع بالتفصيل',
+    )
     features = models.TextField(help_text='اكتب كل ميزة في سطر منفصل', verbose_name='المميزات والخصائص')
     challenges = models.TextField(blank=True, help_text='التحديات الهندسية والحلول التي قمت بتطبيقها', verbose_name='التحديات والحلول')
     
@@ -160,7 +174,19 @@ class Project(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = build_unique_slug(self, self.title)
+        if not self.meta_title:
+            self.meta_title = self.title[:200]
+        if not self.meta_description:
+            self.meta_description = build_meta_description(self.description, self.subtitle)
+        if not self.meta_keywords:
+            keywords = [self.category.name] if self.category else []
+            keywords.extend(part.strip() for part in self.tech_stack.split(',') if part.strip())
+            self.meta_keywords = ', '.join(dict.fromkeys(keywords))[:300]
         super().save(*args, **kwargs)
+
+    @property
+    def description_html(self):
+        return mark_safe(render_safe_html(self.description))
 
     def get_absolute_url(self):
         return reverse('portfolio:project_detail', kwargs={'slug': self.slug})

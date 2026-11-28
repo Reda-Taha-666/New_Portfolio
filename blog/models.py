@@ -1,7 +1,11 @@
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import strip_tags
+from django.utils.safestring import mark_safe
 from django.utils.text import slugify
+
+from portfolio_site.security import render_safe_html
 
 
 def build_unique_slug(instance, value):
@@ -59,7 +63,10 @@ class Post(models.Model):
     tags = models.ManyToManyField(Tag, blank=True, related_name='posts', verbose_name='الوسوم')
     
     excerpt = models.TextField(help_text='مقدمة مختصرة تظهر في بطاقات المعاينة', verbose_name='مقتطف المقال')
-    content = models.TextField(help_text='محتوى المقال كاملاً مع دعم كود HTML والأكواد البرمجية', verbose_name='نص المقال')
+    content = models.TextField(
+        help_text='يدعم HTML آمن والأكواد البرمجية؛ تُنظف الوسوم والخصائص غير المسموح بها قبل العرض.',
+        verbose_name='نص المقال',
+    )
     
     cover_image = models.ImageField(upload_to='blog/', blank=True, null=True, verbose_name='صورة غلاف المقال')
     cover_image_url = models.URLField(blank=True, verbose_name='رابط صورة الغلاف', help_text='استخدم هذا الحقل إذا لم ترفع ملف صورة.')
@@ -89,7 +96,20 @@ class Post(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = build_unique_slug(self, self.title)
+        if not self.meta_title:
+            self.meta_title = self.title[:200]
+        if not self.meta_description:
+            description = ' '.join(strip_tags(render_safe_html(self.excerpt or self.title)).split())
+            self.meta_description = f'{description[:157].rstrip()}...' if len(description) > 160 else description
+        if not self.meta_keywords:
+            keywords = [self.category.name] if self.category else []
+            keywords.append(self.title)
+            self.meta_keywords = ', '.join(dict.fromkeys(keywords))[:300]
         super().save(*args, **kwargs)
+
+    @property
+    def content_html(self):
+        return mark_safe(render_safe_html(self.content))
 
     @property
     def cover_image_display_url(self):
