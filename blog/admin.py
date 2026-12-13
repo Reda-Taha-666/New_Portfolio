@@ -39,8 +39,7 @@ class PostAdmin(admin.ModelAdmin):
             'fields': ('author_name', 'read_time', 'views_count')
         }),
         ('نصوص المقال ومحتواه', {
-            'fields': ('excerpt', 'content'),
-            'description': 'يدعم HTML آمن؛ تُزال الوسوم والخصائص غير المسموح بها قبل العرض.'
+            'fields': ('excerpt', 'content')
         }),
         ('تهيئة محركات البحث (SEO)', {
             'classes': ('collapse',),

@@ -4,6 +4,7 @@ import django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'portfolio_site.settings')
 django.setup()
 
+from django.contrib.auth.models import User
 from django.utils import timezone
 from portfolio.models import (
     Profile, FocusArea, SkillCategory, Skill,
@@ -14,7 +15,17 @@ from blog.models import Category as BlogCategory, Tag, Post, Comment
 def populate():
     print("🚀 بدء تهيئة وملء قاعدة البيانات...")
 
-    print("ℹ️ أنشئ حساباً آمناً للوحة التحكم باستخدام: python manage.py createsuperuser")
+    # 1. إنشاء حساب مدير الموقع (Superuser)
+    admin_user, created = User.objects.get_or_create(username='admin')
+    if created:
+        admin_user.set_password('admin12345')
+        admin_user.is_superuser = True
+        admin_user.is_staff = True
+        admin_user.email = 'rt684906@gmail.com'
+        admin_user.save()
+        print("✅ تم إنشاء حساب الأدمن الافتراضي: admin / admin12345")
+    else:
+        print("ℹ️ حساب الأدمن موجود مسبقاً.")
 
     # 2. إنشاء / تحديث الملف الشخصي Profile
     profile, _ = Profile.objects.get_or_create(id=1)

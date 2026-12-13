@@ -88,8 +88,7 @@ class ProjectAdmin(admin.ModelAdmin):
             'fields': ('demo_url', 'github_url')
         }),
         ('المحتوى الهندسي والتقني', {
-            'fields': ('description', 'features', 'challenges', 'role', 'timeline', 'status', 'tech_stack'),
-            'description': 'يمكن إدخال HTML آمن؛ سيتم إزالة الوسوم والخصائص غير المسموح بها قبل العرض.'
+            'fields': ('description', 'role', 'timeline', 'status', 'tech_stack')
         }),
         ('تهيئة محركات البحث (SEO)', {
             'classes': ('collapse',),
